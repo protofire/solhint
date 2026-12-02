@@ -343,6 +343,117 @@ describe('e2e general tests', function () {
       expect(third.stdout.trim()).to.equal('')
     })
 
+    it('should respect max-warnings on repeated cached runs', () => {
+      writeJsonFile('.solhint.json', {
+        rules: { 'contract-name-capwords': 'warn' },
+      })
+
+      const source = 'pragma solidity ^0.8.24;\ncontract foo {}\n'
+      fs.writeFileSync('Foo.sol', source)
+
+      const command = 'solhint Foo.sol --cache --max-warnings 0 --noPoster --disc'
+
+      const first = shell.exec(command)
+
+      expect(first.code).to.equal(EXIT_CODES.REPORTED_ERRORS)
+      expect(first.stdout).to.contain('contract-name-capwords')
+
+      const second = shell.exec(command)
+
+      expect(second.code).to.equal(EXIT_CODES.REPORTED_ERRORS)
+      expect(second.stdout).to.contain('contract-name-capwords')
+
+      expect(fs.readFileSync('Foo.sol', 'utf8')).to.equal(source)
+    })
+
+    it('should enforce max-warnings after ordinary caching', () => {
+      writeJsonFile('.solhint.json', {
+        rules: { 'contract-name-capwords': 'warn' },
+      })
+
+      fs.writeFileSync('Foo.sol', 'pragma solidity ^0.8.24;\ncontract foo {}\n')
+
+      const command = 'solhint Foo.sol --cache --noPoster --disc'
+
+      const first = shell.exec(command)
+      expect(first.code).to.equal(EXIT_CODES.OK)
+      expect(first.stdout).to.contain('contract-name-capwords')
+
+      const second = shell.exec(command)
+      expect(second.code).to.equal(EXIT_CODES.OK)
+      expect(second.stdout.trim()).to.equal('')
+
+      const third = shell.exec(`${command} --max-warnings 0`)
+      expect(third.code).to.equal(EXIT_CODES.REPORTED_ERRORS)
+      expect(third.stdout).to.contain('contract-name-capwords')
+    })
+
+    it('should count warnings across multiple cached files', () => {
+      writeJsonFile('.solhint.json', {
+        rules: { 'contract-name-capwords': 'warn' },
+      })
+
+      fs.writeFileSync('Foo.sol', 'pragma solidity ^0.8.24;\ncontract foo {}\n')
+      fs.writeFileSync('Bar.sol', 'pragma solidity ^0.8.24;\ncontract bar {}\n')
+
+      const command =
+        'solhint Foo.sol Bar.sol --cache --max-warnings 1 --noPoster --disc'
+
+      const first = shell.exec(command)
+      expect(first.code).to.equal(EXIT_CODES.REPORTED_ERRORS)
+      expect(first.stdout).to.contain('maximum: 1, found: 2')
+
+      const second = shell.exec(command)
+      expect(second.code).to.equal(EXIT_CODES.REPORTED_ERRORS)
+      expect(second.stdout).to.contain('maximum: 1, found: 2')
+    })
+
+    it('should allow warnings within max-warnings on cached runs', () => {
+      writeJsonFile('.solhint.json', {
+        rules: { 'contract-name-capwords': 'warn' },
+      })
+
+      fs.writeFileSync('Foo.sol', 'pragma solidity ^0.8.24;\ncontract foo {}\n')
+
+      const command = 'solhint Foo.sol --cache --max-warnings 1 --noPoster --disc'
+
+      const first = shell.exec(command)
+      expect(first.code).to.equal(EXIT_CODES.OK)
+      expect(first.stdout).to.contain('contract-name-capwords')
+
+      const second = shell.exec(command)
+      expect(second.code).to.equal(EXIT_CODES.OK)
+      expect(second.stdout).to.contain('contract-name-capwords')
+    })
+
+    it('should cache clean files when max-warnings is enabled', () => {
+      writeJsonFile('.solhint.json', {
+        rules: { 'contract-name-capwords': 'warn' },
+      })
+
+      fs.writeFileSync('Foo.sol', 'pragma solidity ^0.8.24;\ncontract Foo {}\n')
+      fs.writeFileSync('Bar.sol', 'pragma solidity ^0.8.24;\ncontract bar {}\n')
+
+      const command = 'solhint Foo.sol Bar.sol --cache --max-warnings 1 --noPoster --disc'
+
+      const first = shell.exec(command)
+      expect(first.code).to.equal(EXIT_CODES.OK)
+      expect(first.stdout).to.contain('contract-name-capwords')
+
+      const cacheBefore = JSON.parse(fs.readFileSync(cacheFilePath, 'utf8'))
+      const keys = Object.keys(cacheBefore)
+
+      expect(keys).to.have.lengthOf(1)
+      expect(keys[0]).to.contain('Foo.sol::')
+
+      const second = shell.exec(command)
+      expect(second.code).to.equal(EXIT_CODES.OK)
+      expect(second.stdout).to.contain('contract-name-capwords')
+
+      const cacheAfter = JSON.parse(fs.readFileSync(cacheFilePath, 'utf8'))
+      expect(cacheAfter).to.deep.equal(cacheBefore)
+    })
+
     it('should re-lint if file content changes', () => {
       let code
       let stdout
