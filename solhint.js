@@ -203,6 +203,7 @@ function executeMainActionLogic() {
           fix: program.opts().fix,
           cache: program.opts().cache,
           cacheLocation: program.opts().cacheLocation,
+          enforceMaxWarnings: program.opts().maxWarnings >= 0,
         },
         process.cwd(),
         program.opts().config,

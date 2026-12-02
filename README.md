@@ -214,6 +214,8 @@ Warning:
 When using `cache` flag. If a file was analyzed with not error for a certain config, the hash will be stored. If the file is not changed but the config file (`.solhint.json`) has some new rules, the file will not be analyzed. 
 To analyze it again, remove `cache` option.
 
+When `--cache` is used together with a non-negative `--max-warnings` value, only files without errors or warnings are cached. Files containing warnings are re-linted on subsequent runs to ensure the total warning count remains accurate. Cache entries created without an active warning threshold are not reused in this mode.
+
 Example:
 ```
 solhint contracts/**/*.sol --cache
