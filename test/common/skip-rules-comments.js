@@ -18,6 +18,15 @@ const msgNoConsole = `Unexpected console statement`
 const msgReasonString = `Provide an error message`
 
 describe('Configure the linter with comments (solhint-style directives)', () => {
+  it('ignores a rule-specific disable-previous-line directive on the first line', () => {
+    const code = `// ${DIRECTIVE}-disable-previous-line no-console
+${funcWith('console.log("hi");')}`
+    const report = linter.processStr(code, { rules: { 'no-console': 'error' } })
+
+    assertErrorCount(report, 1)
+    assertErrorMessage(report, msgNoConsole)
+  })
+
   it('1) should support: // solhint-disable-next-line (disable ALL rules on next line)', () => {
     const code = funcWith(`
   // ${DIRECTIVE}-disable-next-line
