@@ -2,7 +2,7 @@ const assert = require('assert')
 const { assertNoErrors, assertErrorCount, assertErrorMessage } = require('../../common/asserts')
 const linter = require('../../../lib/index')
 
-const DEFAULT_SEMVER = '^0.8.24'
+const DEFAULT_SEMVER = '>=0.8.24'
 
 describe('Linter - compiler-version', () => {
   it('should disable only one compiler error on next line', () => {
@@ -219,6 +219,15 @@ describe('Linter - compiler-version', () => {
 
     assert.equal(report.errorCount, 0)
   })
+  ;['0.9.0', '^0.9.0', '>=0.9.0 <0.10.0'].forEach((version) =>
+    it(`should not report compiler version error using default and pragma ${version}`, () => {
+      const report = linter.processStr(`pragma solidity ${version};`, {
+        rules: { 'compiler-version': 'error' },
+      })
+
+      assert.equal(report.errorCount, 0)
+    }),
+  )
 
   it(`should report compiler version error using default and lower pragma`, () => {
     const report = linter.processStr(

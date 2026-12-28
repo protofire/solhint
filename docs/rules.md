@@ -89,7 +89,7 @@ title:       "Rule Index of Solhint"
 | [avoid-throw](./rules/security/avoid-throw.md)                                         | "throw" is deprecated, avoid to use it.                                                         | $~~~~~~~~$✔️ |            |
 | [avoid-tx-origin](./rules/security/avoid-tx-origin.md)                                 | Avoid to use tx.origin.                                                                         | $~~~~~~~~$✔️ |            |
 | [check-send-result](./rules/security/check-send-result.md)                             | Check result of "send" call.                                                                    | $~~~~~~~~$✔️ |            |
-| [compiler-version](./rules/security/compiler-version.md)                               | Compiler version must satisfy a semver requirement at least ^0.8.24.                            | $~~~~~~~~$✔️ |            |
+| [compiler-version](./rules/security/compiler-version.md)                               | Compiler version must satisfy a semver requirement of >=0.8.24.                                 | $~~~~~~~~$✔️ |            |
 | [func-visibility](./rules/security/func-visibility.md)                                 | Explicitly mark visibility in function.                                                         | $~~~~~~~~$✔️ |            |
 | [multiple-sends](./rules/security/multiple-sends.md)                                   | Avoid multiple calls of "send" method in single transaction.                                    | $~~~~~~~~$✔️ |            |
 | [no-complex-fallback](./rules/security/no-complex-fallback.md)                         | Fallback function must be simple.                                                               | $~~~~~~~~$✔️ |            |
