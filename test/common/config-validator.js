@@ -106,7 +106,7 @@ describe('Better errors addition + rule disable on error', () => {
     )
 
     assertErrorCount(report, 1)
-    assertErrorMessage(report, '^0.8.24')
+    assertErrorMessage(report, '>=0.8.24')
   })
 
   it('Valid CFG - execute: quotes when only severity is provided using DEFAULT)', () => {
