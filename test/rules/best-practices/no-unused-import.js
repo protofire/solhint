@@ -361,6 +361,36 @@ describe('Linter - no-unused-import', () => {
         }
       `,
     },
+    {
+      description: 'Import is only assigned in an assembly block',
+      code: `
+        import { SLOT } from "./Slot.sol";
+
+        contract Reader {
+          struct Data { uint256 value; }
+
+          function _data() internal pure returns (Data storage $) {
+            assembly {
+              $.slot := SLOT
+            }
+          }
+        }
+      `,
+    },
+    {
+      description: 'Import is only an argument in an assembly block',
+      code: `
+        import { SLOT as DATA_SLOT } from "./Slot.sol";
+
+        contract Reader {
+          function read() internal view returns (uint256 value) {
+            assembly {
+              value := sload(add(DATA_SLOT, 1))
+            }
+          }
+        }
+      `,
+    },
   ].forEach(({ description, code }) => {
     it(`should not raise when ${description}`, () => {
       const report = linter.processStr(code, {
