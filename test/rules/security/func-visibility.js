@@ -95,4 +95,35 @@ describe('Linter - func-visibility', () => {
       assert.equal(report.warningCount, 1)
     })
   })
+  describe('with solhint:recommended', () => {
+    // The recommended ruleset requires Solidity ^0.8.24, where
+    // constructors cannot have a visibility specifier.
+    it('should not report constructors without visibility', () => {
+      const code = [
+        'pragma solidity ^0.8.24;',
+        '',
+        'contract Demo {',
+        '    address public owner;',
+        '',
+        '    constructor(address _owner) {',
+        '        owner = _owner;',
+        '    }',
+        '',
+      ].join('\n')
+
+      const report = linter.processStr(code, { extends: 'solhint:recommended' })
+      const funcVisibilityReports = report.reports.filter((r) => r.ruleId === 'func-visibility')
+
+      assert.equal(funcVisibilityReports.length, 0)
+    })
+
+    it('should still report functions without visibility', () => {
+      const code = contractWith('function foo() {}')
+
+      const report = linter.processStr(code, { extends: 'solhint:recommended' })
+      const funcVisibilityReports = report.reports.filter((r) => r.ruleId === 'func-visibility')
+
+      assert.equal(funcVisibilityReports.length, 1)
+    })
+  })
 })

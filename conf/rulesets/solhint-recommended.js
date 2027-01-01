@@ -92,7 +92,7 @@ module.exports = Object.freeze({
     'func-visibility': [
       'warn',
       {
-        ignoreConstructors: false,
+        ignoreConstructors: true,
       },
     ],
     'multiple-sends': 'warn',

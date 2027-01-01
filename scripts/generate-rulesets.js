@@ -11,7 +11,7 @@ rulesConstants.forEach((rule) => {
     allRules[rule.ruleId] = rule.meta.defaultSetup
   }
   if (!rule.meta.deprecated && rule.meta.recommended) {
-    recommendedRules[rule.ruleId] = rule.meta.defaultSetup
+    recommendedRules[rule.ruleId] = rule.meta.recommendedSetup || rule.meta.defaultSetup
   }
 })
 
